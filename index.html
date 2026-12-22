@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B2545" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BISO RDC" />
+  <title>BISO RDC – Le réseau social congolais</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cdBlue: '#007FFF',
+            cdNavy: '#0B2545',
+            cdRed: '#CE1021',
+            cdGold: '#F7D618'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.28s ease-out both; }
+  </style>
+</head>
+<body class="bg-[#F0F2F5] text-slate-900 antialiased min-h-screen">
+
+  <!-- ==================== ÉCRAN DE CONNEXION / INSCRIPTION ==================== -->
+  <div id="authScreen" class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-6 relative overflow-hidden bg-gradient-to-br from-cdNavy via-[#0d3566] to-cdBlue text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between">
+      <div class="absolute -right-24 top-1/3 w-96 h-20 bg-cdRed -rotate-45 border-y-8 border-cdGold opacity-90 pointer-events-none"></div>
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white text-cdNavy font-extrabold text-xl flex items-center justify-center shadow-lg relative overflow-hidden">
+          <span class="relative z-10">B</span>
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-cdRed rotate-45 border-t-2 border-cdGold"></span>
+        </div>
+        <span class="font-extrabold tracking-tight text-2xl">BISO <span class="text-cdGold">RDC</span></span>
+      </div>
+
+      <div class="relative z-10 my-12 lg:my-0 max-w-lg">
+        <span class="inline-block text-xs font-bold tracking-widest uppercase text-cdGold mb-3">
+          Application PWA · Communauté RDC
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+          Un peuple, plusieurs voix, une seule communauté.
+        </h1>
+        <p class="mt-4 text-sky-100 text-sm sm:text-base leading-relaxed">
+          Crée ton compte gratuitement, ajoute ta photo, partage tes photos et vidéos et échange avec les Congolais de partout.
+        </p>
+        <button id="authInstallBtn" type="button" class="hidden mt-6 px-5 py-2.5 rounded-xl bg-cdGold text-cdNavy font-bold text-sm shadow-lg hover:brightness-105 transition">
+          📲 Installer l'application BISO RDC
+        </button>
+      </div>
+
+      <p class="relative z-10 text-xs text-sky-200/80">© 2026 BISO RDC · Progressive Web App</p>
+    </div>
+
+    <div class="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 animate-fade-in-up">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-6">
+          <button id="tabLogin" type="button" class="py-2.5 text-sm font-bold rounded-xl bg-white text-cdNavy shadow-sm transition">
+            Connexion
+          </button>
+          <button id="tabRegister" type="button" class="py-2.5 text-sm font-semibold rounded-xl text-slate-500 transition">
+            Créer un compte
+          </button>
+        </div>
+
+        <div id="authAlert" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium"></div>
+
+        <!-- Connexion -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Connexion</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Connecte-toi à ton compte BISO RDC.</p>
+          </div>
+          <div>
+            <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1">Adresse e-mail</label>
+            <input id="loginEmail" type="email" required placeholder="vous@email.com"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Mot de passe</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-cdBlue hover:bg-blue-600 text-white font-bold text-sm shadow-sm transition">
+            Se connecter
+          </button>
+        </form>
+
+        <!-- Inscription -->
+        <form id="registerForm" class="hidden space-y-3.5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Créer un compte 🇨🇩</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ton espace personnel sera créé à ton nom.</p>
+          </div>
+
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <div id="regAvatarPreview" class="w-14 h-14 rounded-full bg-cdNavy text-white font-bold flex items-center justify-center overflow-hidden shrink-0">
+              BR
+            </div>
+            <div class="flex-1 min-w-0">
+              <label for="regAvatarInput" class="block text-xs font-semibold text-slate-700 mb-1">Photo de profil</label>
+              <input id="regAvatarInput" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-cdBlue/10 file:text-cdBlue file:font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label for="regName" class="block text-xs font-semibold text-slate-700 mb-1">Nom complet</label>
+            <input id="regName" type="text" required placeholder="Ex. Grâce Kabasele"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regHandle" class="block text-xs font-semibold text-slate-700 mb-1">Pseudo</label>
+              <input id="regHandle" type="text" required placeholder="@gracek"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+            </div>
+            <div>
+              <label for="regLocation" class="block text-xs font-semibold text-slate-700 mb-1">Ville / Diaspora</label>
+              <select id="regLocation"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none">
+                <option value="Kinshasa, RDC">Kinshasa, RDC</option>
+                <option value="Lubumbashi, Haut-Katanga">Lubumbashi</option>
+                <option value="Goma, Nord-Kivu">Goma</option>
+                <option value="Bukavu, Sud-Kivu">Bukavu</option>
+                <option value="Kisangani, Tshopo">Kisangani</option>
+                <option value="Matadi, Kongo-Central">Matadi</option>
+                <option value="Mbuji-Mayi, Kasaï">Mbuji-Mayi</option>
+                <option value="Diaspora (Europe)">Diaspora (Europe)</option>
+                <option value="Diaspora (Amérique)">Diaspora (Amérique)</option>
+                <option value="Diaspora (Afrique)">Diaspora (Afrique)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="regEmail" class="block text-xs font-semibold text-slate-700 mb-1">Adresse e-mail</label>
+            <input id="regEmail" type="email" required placeholder="vous@email.com"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+          </div>
+          <div>
+            <label for="regPassword" class="block text-xs font-semibold text-slate-700 mb-1">Mot de passe (min. 6 caractères)</label>
+            <input id="regPassword" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-cdBlue focus:outline-none focus:ring-2 focus:ring-cdBlue/20" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-cdBlue hover:bg-blue-600 text-white font-bold text-sm shadow-sm transition">
+            Créer mon compte
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION PRINCIPALE (STYLE FACEBOOK) ==================== -->
+  <div id="appScreen" class="hidden min-h-screen">
+    <!-- Toast notification -->
+    <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm bg-cdNavy text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-cdGold/70 flex items-center gap-3 animate-fade-in-up">
+      <div class="w-9 h-9 rounded-xl bg-cdGold text-cdNavy font-extrabold flex items-center justify-center shrink-0">🔔</div>
+      <div class="text-xs leading-snug">
+        <div id="toastTitle" class="font-bold text-cdGold">Notification</div>
+        <div id="toastBody" class="text-sky-100 mt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Barre supérieure façon Facebook -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <!-- Logo + Recherche -->
+        <div class="flex items-center gap-2.5 flex-1 max-w-xs">
+          <a href="#" class="w-10 h-10 rounded-full bg-gradient-to-br from-cdBlue to-cdNavy text-white font-extrabold text-lg flex items-center justify-center shrink-0 relative overflow-hidden">
+            <span class="relative z-10">B</span>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-cdRed rotate-45 border-t-2 border-cdGold"></span>
+          </a>
+          <div class="hidden sm:block relative flex-1">
+            <input id="searchInput" type="text" placeholder="Rechercher sur BISO RDC"
+              class="w-full px-3.5 py-2 rounded-full bg-[#F0F2F5] text-sm focus:outline-none focus:ring-2 focus:ring-cdBlue/25" />
+          </div>
+        </div>
+
+        <!-- Onglets centraux (Desktop) -->
+        <div class="hidden md:flex items-center gap-1 h-full">
+          <button data-tab="feed" class="top-tab h-full px-7 border-b-[3px] border-cdBlue text-cdBlue font-bold text-lg flex items-center" title="Accueil">⌂</button>
+          <button data-tab="friends" class="top-tab h-full px-7 border-b-[3px] border-transparent text-slate-500 hover:bg-slate-100 rounded-lg font-bold text-lg flex items-center relative" title="Amis & Demandes">
+            👥
+            <span id="reqBadge" class="hidden absolute top-2 right-4 min-w-[18px] h-[18px] px-1 rounded-full bg-cdRed text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button data-tab="profile" class="top-tab h-full px-7 border-b-[3px] border-transparent text-slate-500 hover:bg-slate-100 rounded-lg font-bold text-lg flex items-center" title="Mon profil">◎</button>
+        </div>
+
+        <!-- Actions droite -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="installPwaBtn" type="button" class="hidden px-3 py-1.5 rounded-full bg-cdGold text-cdNavy text-xs font-bold hover:brightness-105 transition">
+            📲 Installer
+          </button>
+          <button id="soundToggleBtn" type="button" class="w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-slate-200 flex items-center justify-center text-sm" title="Son de notification">
+            🔊
+          </button>
+          <button data-tab="profile" class="w-9 h-9 rounded-full bg-cdNavy text-white text-xs font-bold flex items-center justify-center overflow-hidden border border-slate-200" id="headerAvatar"></button>
+          <button id="logoutBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition">
+            Quitter
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grille 3 colonnes façon Facebook -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 pb-24 lg:pb-10">
+      <!-- COLONNE GAUCHE -->
+      <aside class="hidden lg:flex lg:col-span-3 flex-col gap-2 sticky top-20 self-start">
+        <button data-tab="profile" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-200/60 transition text-left">
+          <div id="sidebarAvatar" class="w-10 h-10 rounded-full bg-cdNavy text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="min-w-0">
+            <div id="sidebarName" class="font-bold text-sm text-slate-900 truncate"></div>
+            <div id="sidebarHandle" class="text-xs text-slate-500 truncate"></div>
+          </div>
+        </button>
+        <button data-tab="feed" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-200/60 transition text-sm font-semibold text-slate-800">
+          <span class="w-9 h-9 rounded-full bg-sky-100 text-cdBlue flex items-center justify-center">⌂</span>
+          Fil d'actualité
+        </button>
+        <button data-tab="friends" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-200/60 transition text-sm font-semibold text-slate-800">
+          <span class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">👥</span>
+            Amis &amp; Demandes
+          </span>
+          <span id="navReqCount" class="hidden text-xs font-bold bg-cdRed text-white px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button data-tab="profile" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-200/60 transition text-sm font-semibold text-slate-800">
+          <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">◎</span>
+          Mon profil
+        </button>
+      </aside>
+
+      <!-- COLONNE CENTRALE -->
+      <main class="lg:col-span-6 flex flex-col gap-4">
+        <!-- ===== ONGLET FIL D'ACTUALITÉ ===== -->
+        <div id="tab-feed" class="flex flex-col gap-4">
+          <!-- Bannière personnalisée Mbote, [Nom] ! -->
+          <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-cdNavy via-[#0d3566] to-cdBlue text-white p-5 sm:p-6 shadow-md">
+            <div class="absolute -right-8 -top-8 w-44 h-12 bg-cdRed -rotate-45 border-y-4 border-cdGold opacity-90"></div>
+            <div class="relative z-10">
+              <span class="inline-block text-[11px] font-bold tracking-widest uppercase text-cdGold mb-1">
+                La communauté congolaise
+              </span>
+              <h1 id="welcomeTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Mbote ! 👋
+              </h1>
+              <p id="welcomeSub" class="text-xs sm:text-sm text-sky-100 mt-1">
+                Bienvenue sur BISO RDC. Partagez vos idées, photos et vidéos avec la communauté.
+              </p>
+            </div>
+          </section>
+
+          <!-- Compositeur façon Facebook -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex gap-3">
+              <div id="composerAvatar" class="w-10 h-10 rounded-full bg-cdNavy text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
+              <textarea id="postInput" rows="2" placeholder="Quoi de neuf ?"
+                class="w-full resize-none bg-[#F0F2F5] rounded-2xl px-4 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-cdBlue/25 transition"></textarea>
+            </div>
+
+            <div id="mediaPreviewBox" class="hidden mt-3 relative rounded-2xl overflow-hidden border border-slate-200 bg-black">
+              <img id="previewImg" class="hidden w-full max-h-80 object-cover" alt="Aperçu photo" />
+              <video id="previewVideo" class="hidden w-full max-h-80 bg-black" controls></video>
+              <button id="removeMediaBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold">
+                ✕ Retirer
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-1 sm:gap-2">
+                <label class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-[#F0F2F5] cursor-pointer flex items-center gap-1.5 transition">
+                  <span class="text-emerald-600">▧</span> Photo
+                  <input id="postPhotoInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <label class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-[#F0F2F5] cursor-pointer flex items-center gap-1.5 transition">
+                  <span class="text-rose-600">▷</span> Vidéo
+                  <input id="postVideoInput" type="file" accept="video/*" class="hidden" />
+                </label>
+              </div>
+              <button id="publishBtn" type="button" class="px-5 py-2 rounded-xl bg-cdBlue hover:bg-blue-600 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                Publier
+              </button>
+            </div>
+          </section>
+
+          <!-- Fil -->
+          <div id="feedContainer" class="flex flex-col gap-4"></div>
+        </div>
+
+        <!-- ===== ONGLET AMIS & DEMANDES ===== -->
+        <div id="tab-friends" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Demandes d'amitié</h2>
+                <p class="text-xs text-slate-500">Un son retentit dès qu'une demande est reçue.</p>
+              </div>
+              <button id="simulateRequestBtn" type="button" class="px-4 py-2 rounded-xl bg-cdNavy text-white text-xs font-semibold hover:bg-slate-800 transition">
+                🔔 Tester le son
+              </button>
+            </div>
+            <div id="requestsList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Membres inscrits sur cet appareil</h3>
+            <div id="membersList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- ===== ONGLET PROFIL ===== -->
+        <div id="tab-profile" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="h-28 bg-gradient-to-r from-cdNavy via-cdBlue to-sky-500 relative">
+            <div class="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-r from-cdBlue via-cdGold to-cdRed"></div>
+          </div>
+          <div class="px-6 pb-6">
+            <div class="flex flex-wrap items-end gap-4 -mt-10 mb-5 relative z-10">
+              <div id="profileBigAvatar" class="w-24 h-24 rounded-full bg-cdNavy text-white text-2xl font-bold flex items-center justify-center overflow-hidden border-4 border-white shadow-md"></div>
+              <div class="pb-1">
+                <h2 id="profileTitleName" class="text-xl font-extrabold text-slate-900"></h2>
+                <p id="profileTitleMeta" class="text-xs text-slate-500"></p>
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cdBlue text-white text-xs font-semibold cursor-pointer hover:bg-blue-600 transition mb-5">
+              📷 Changer ma photo de profil
+              <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <form id="profileForm" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nom complet</label>
+                <input id="editName" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ville / Diaspora</label>
+                <input id="editLocation" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Bio / Informations</label>
+                <textarea id="editBio" rows="3" placeholder="Parlez un peu de vous..."
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"></textarea>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-cdBlue hover:bg-blue-600 text-white text-sm font-bold transition">
+                Enregistrer
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      <!-- COLONNE DROITE -->
+      <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-20 self-start">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold tracking-widest uppercase text-slate-500">À propos</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            BISO RDC est une Progressive Web App (PWA) : ajoutez-la sur l'écran d'accueil de votre téléphone pour l'ouvrir comme une vraie application.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Barre inférieure mobile -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around">
+      <button data-tab="feed" class="mobile-tab flex flex-col items-center gap-0.5 text-cdBlue">
+        <span class="text-xl leading-none">⌂</span>
+        <span class="text-[10px] font-semibold">Accueil</span>
+      </button>
+      <button data-tab="friends" class="mobile-tab relative flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-xl leading-none">👥</span>
+        <span class="text-[10px] font-medium">Amis</span>
+      </button>
+      <button data-tab="profile" class="mobile-tab flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-xl leading-none">◎</span>
+        <span class="text-[10px] font-medium">Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* ========= 1. CONFIGURATION PWA (Manifest + Service Worker + Installation) ========= */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0B2545"/><path d="M0 140 L192 50 L192 92 L0 182 Z" fill="#CE1021" stroke="#F7D618" stroke-width="6"/><text x="96" y="118" font-family="Arial,sans-serif" font-weight="bold" font-size="90" fill="#ffffff" text-anchor="middle">B</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: 'BISO RDC – La communauté congolaise',
+        short_name: 'BISO RDC',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0B2545',
+        theme_color: '#0B2545',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+
+      // Service Worker minimal (requis pour installabilité PWA en HTTPS/localhost)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `self.addEventListener('fetch', () => {});`;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installPwaBtn');
+      const authInstallBtn = document.getElementById('authInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+        authInstallBtn.classList.remove('hidden');
+      });
+
+      const triggerInstall = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+        authInstallBtn.classList.add('hidden');
+      };
+
+      installBtn.addEventListener('click', triggerInstall);
+      authInstallBtn.addEventListener('click', triggerInstall);
+    })();
+
+    /* ========= 2. STOCKAGE & UTILITAIRES ========= */
+    const USERS_KEY = 'biso_rdc_pwa_users_v1';
+    const SESSION_KEY = 'biso_rdc_pwa_session_v1';
+    const POSTS_KEY = 'biso_rdc_pwa_posts_v1';
+    const REQ_KEY = 'biso_rdc_pwa_requests_v1';
+
+    let soundEnabled = true;
+    let draftMedia = { type: null, dataUrl: null };
+    let draftRegisterAvatar = null;
+
+    const loadJSON = (k, fb) => {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+      catch (e) { return fb; }
+    };
+    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function makeInitials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'BR';
+    }
+    function escapeHtml(t) {
+      const d = document.createElement('div');
+      d.textContent = t;
+      return d.innerHTML;
+    }
+    function renderAvatar(el, user) {
+      if (!el || !user) return;
+      if (user.avatarUrl) {
+        el.innerHTML = `<img src="${user.avatarUrl}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = user.initials || makeInitials(user.name);
+      }
+    }
+
+    // Carillon de notification Web Audio API
+    function playNotificationSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [659.25, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(title, body) {
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = body;
+      const b = document.getElementById('toastBanner');
+      b.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => b.classList.add('hidden'), 4200);
+    }
+
+    let currentUser = loadJSON(SESSION_KEY, null);
+    let posts = loadJSON(POSTS_KEY, []);
+    let requests = loadJSON(REQ_KEY, []);
+
+    /* ========= 3. AUTHENTIFICATION ========= */
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const authAlert = document.getElementById('authAlert');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function showAlert(msg) {
+      authAlert.textContent = msg;
+      authAlert.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200';
+      authAlert.classList.remove('hidden');
+    }
+
+    document.getElementById('tabLogin').addEventListener('click', () => {
+      authAlert.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      document.getElementById('tabLogin').className = 'py-2.5 text-sm font-bold rounded-xl bg-white text-cdNavy shadow-sm transition';
+      document.getElementById('tabRegister').className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-500 transition';
+    });
+
+    document.getElementById('tabRegister').addEventListener('click', () => {
+      authAlert.classList.add('hidden');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      document.getElementById('tabRegister').className = 'py-2.5 text-sm font-bold rounded-xl bg-white text-cdNavy shadow-sm transition';
+      document.getElementById('tabLogin').className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-500 transition';
+    });
+
+    document.getElementById('regAvatarInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        draftRegisterAvatar = r.result;
+        document.getElementById('regAvatarPreview').innerHTML = `<img src="${r.result}" class="w-full h-full object-cover" />`;
+      };
+      r.readAsDataURL(f);
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      let handle = document.getElementById('regHandle').value.trim().replace(/\s+/g, '');
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const location = document.getElementById('regLocation').value;
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+
+      const users = loadJSON(USERS_KEY, []);
+      if (users.some(u => u.email.toLowerCase() === email)) {
+        showAlert('Cet e-mail est déjà utilisé.');
+        return;
+      }
+
+      const newUser = {
+        name, handle, location, email,
+        password: btoa(password),
+        initials: makeInitials(name),
+        avatarUrl: draftRegisterAvatar || null,
+        bio: ''
+      };
+      users.push(newUser);
+      saveJSON(USERS_KEY, users);
+      currentUser = newUser;
+      saveJSON(SESSION_KEY, newUser);
+      draftRegisterAvatar = null;
+      renderApp();
+      showToast(`Mbote, ${name} !`, 'Votre compte BISO RDC est prêt.');
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const users = loadJSON(USERS_KEY, []);
+      const found = users.find(u => u.email.toLowerCase() === email && u.password === btoa(password));
+      if (!found) {
+        showAlert('E-mail ou mot de passe incorrect.');
+        return;
+      }
+      currentUser = found;
+      saveJSON(SESSION_KEY, found);
+      renderApp();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentUser = null;
+      saveJSON(SESSION_KEY, null);
+      renderApp();
+    });
+
+    /* ========= 4. NAVIGATION & INTERACTIONS ========= */
+    function switchTab(tab) {
+      ['feed', 'friends', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.top-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'top-tab h-full px-7 border-b-[3px] border-cdBlue text-cdBlue font-bold text-lg flex items-center relative'
+          : 'top-tab h-full px-7 border-b-[3px] border-transparent text-slate-500 hover:bg-slate-100 rounded-lg font-bold text-lg flex items-center relative';
+      });
+      document.querySelectorAll('.mobile-tab').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'mobile-tab relative flex flex-col items-center gap-0.5 text-cdBlue'
+          : 'mobile-tab relative flex flex-col items-center gap-0.5 text-slate-500';
+      });
+    }
+    document.querySelectorAll('[data-tab]').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.dataset.tab));
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    // Médias compositeur
+    function handleDraftMedia(file, type) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        draftMedia = { type, dataUrl: r.result };
+        const box = document.getElementById('mediaPreviewBox');
+        const img = document.getElementById('previewImg');
+        const vid = document.getElementById('previewVideo');
+        box.classList.remove('hidden');
+        if (type === 'image') {
+          img.src = r.result; img.classList.remove('hidden');
+          vid.classList.add('hidden'); vid.removeAttribute('src');
+        } else {
+          vid.src = r.result; vid.classList.remove('hidden');
+          img.classList.add('hidden'); img.removeAttribute('src');
+        }
+      };
+      r.readAsDataURL(file);
+    }
+
+    document.getElementById('postPhotoInput').addEventListener('change', (e) => handleDraftMedia(e.target.files?.[0], 'image'));
+    document.getElementById('postVideoInput').addEventListener('change', (e) => handleDraftMedia(e.target.files?.[0], 'video'));
+    document.getElementById('removeMediaBtn').addEventListener('click', () => {
+      draftMedia = { type: null, dataUrl: null };
+      document.getElementById('mediaPreviewBox').classList.add('hidden');
+      document.getElementById('postPhotoInput').value = '';
+      document.getElementById('postVideoInput').value = '';
+    });
+
+    document.getElementById('publishBtn').addEventListener('click', () => {
+      if (!currentUser) return;
+      const input = document.getElementById('postInput');
+      const text = input.value.trim();
+      if (!text && !draftMedia.dataUrl) { input.focus(); return; }
+      posts.unshift({
+        id: Date.now(),
+        authorEmail: currentUser.email,
+        name: currentUser.name,
+        initials: currentUser.initials,
+        avatarUrl: currentUser.avatarUrl || null,
+        location: currentUser.location,
+        time: "À l'instant",
+        content: text,
+        mediaType: draftMedia.type,
+        mediaUrl: draftMedia.dataUrl,
+        likes: 0,
+        likedBy: [],
+        comments: []
+      });
+      saveJSON(POSTS_KEY, posts);
+      input.value = '';
+      document.getElementById('removeMediaBtn').click();
+      renderFeed();
+    });
+
+    function renderFeed(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const list = q ? posts.filter(p => (p.content || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q)) : posts;
+      const container = document.getElementById('feedContainer');
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-1.5 shadow-sm">
+            <div class="text-2xl">📭</div>
+            <div class="font-bold text-slate-800 text-sm">Aucune publication pour le moment</div>
+            <p class="text-xs text-slate-500">Partagez votre première photo, vidéo ou message ci-dessus.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const avatar = p.avatarUrl
+          ? `<img src="${p.avatarUrl}" class="w-full h-full object-cover" />`
+          : escapeHtml(p.initials);
+        const media = p.mediaType === 'image'
+          ? `<img src="${p.mediaUrl}" class="mt-3 w-full max-h-[460px] object-cover rounded-xl border border-slate-100" />`
+          : p.mediaType === 'video'
+            ? `<video src="${p.mediaUrl}" controls class="mt-3 w-full max-h-[460px] rounded-xl bg-black"></video>`
+            : '';
+        const liked = currentUser && p.likedBy?.includes(currentUser.email);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm animate-fade-in-up">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-cdNavy text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">${avatar}</div>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${escapeHtml(p.name)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(p.location)} · ${escapeHtml(p.time)}</div>
+              </div>
+            </div>
+            ${p.content ? `<p class="mt-3 text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(p.content)}</p>` : ''}
+            ${media}
+            <div class="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs font-semibold">
+              <button onclick="toggleLike(${p.id})" class="py-2 rounded-xl transition ${liked ? 'bg-sky-50 text-cdBlue' : 'text-slate-600 hover:bg-[#F0F2F5]'}">
+                ${liked ? '♥' : '♡'} J'aime (${p.likes})
+              </button>
+              <button onclick="addComment(${p.id})" class="py-2 rounded-xl text-slate-600 hover:bg-[#F0F2F5] transition">
+                ▢ Commenter (${(p.comments || []).length})
+              </button>
+            </div>
+            ${(p.comments || []).length ? `<div class="mt-2.5 space-y-1.5">${p.comments.map(c => `<div class="bg-[#F0F2F5] rounded-xl px-3 py-2 text-xs"><strong>${escapeHtml(c.author)}</strong> : ${escapeHtml(c.text)}</div>`).join('')}</div>` : ''}
+          </article>`;
+      }).join('');
+    }
+
+    window.toggleLike = function(id) {
+      if (!currentUser) return;
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.likedBy = p.likedBy || [];
+      const idx = p.likedBy.indexOf(currentUser.email);
+      if (idx === -1) { p.likedBy.push(currentUser.email); p.likes++; }
+      else { p.likedBy.splice(idx, 1); p.likes = Math.max(0, p.likes - 1); }
+      saveJSON(POSTS_KEY, posts);
+      renderFeed(document.getElementById('searchInput')?.value || '');
+    };
+
+    window.addComment = function(id) {
+      if (!currentUser) return;
+      const text = prompt('Votre commentaire :');
+      if (!text || !text.trim()) return;
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.comments = p.comments || [];
+      p.comments.push({ author: currentUser.name, text: text.trim() });
+      saveJSON(POSTS_KEY, posts);
+      renderFeed(document.getElementById('searchInput')?.value || '');
+    };
+
+    function renderFriendsAndRequests() {
+      const myReqs = requests.filter(r => !r.toEmail || r.toEmail === currentUser?.email);
+      const pending = myReqs.filter(r => r.status === 'pending').length;
+
+      const badge = document.getElementById('reqBadge');
+      const navCount = document.getElementById('navReqCount');
+      badge.textContent = pending;
+      navCount.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
+      navCount.classList.toggle('hidden', pending === 0);
+
+      const reqBox = document.getElementById('requestsList');
+      reqBox.innerHTML = myReqs.length
+        ? myReqs.map(r => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900">${escapeHtml(r.sender)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(r.note)}</div>
+              </div>
+              ${r.status === 'pending'
+                ? `<div class="flex gap-1.5">
+                    <button onclick="handleReq(${r.id},'accepted')" class="px-3 py-1.5 rounded-lg bg-cdBlue text-white text-xs font-semibold">Accepter</button>
+                    <button onclick="handleReq(${r.id},'declined')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Refuser</button>
+                   </div>`
+                : `<span class="text-xs font-semibold ${r.status === 'accepted' ? 'text-emerald-600' : 'text-slate-400'}">${r.status === 'accepted' ? 'Amis ✓' : 'Refusée'}</span>`}
+            </div>`).join('')
+        : `<p class="text-xs text-slate-500">Aucune demande reçue pour l'instant.</p>`;
+
+      const users = loadJSON(USERS_KEY, []).filter(u => u.email !== currentUser?.email);
+      const membersBox = document.getElementById('membersList');
+      membersBox.innerHTML = users.length
+        ? users.map(u => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name)}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(u.handle)} · ${escapeHtml(u.location)}</div>
+              </div>
+              <button onclick="sendFriendRequest('${escapeHtml(u.email)}','${escapeHtml(u.name)}')" class="px-3 py-1.5 rounded-lg bg-sky-50 text-cdBlue hover:bg-sky-100 text-xs font-semibold shrink-0">
+                + Ajouter
+              </button>
+            </div>`).join('')
+        : `<p class="text-xs text-slate-500">Créez un autre compte pour tester l'ajout d'amis entre membres.</p>`;
+    }
+
+    window.sendFriendRequest = function(toEmail, toName) {
+      if (!currentUser) return;
+      requests.unshift({
+        id: Date.now(),
+        sender: currentUser.name,
+        toEmail,
+        note: `${currentUser.name} vous a envoyé une demande d'amitié`,
+        status: 'pending'
+      });
+      saveJSON(REQ_KEY, requests);
+      playNotificationSound();
+      showToast('Demande envoyée', `Demande envoyée à ${toName}.`);
+      renderFriendsAndRequests();
+    };
+
+    window.handleReq = function(id, status) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+      r.status = status;
+      saveJSON(REQ_KEY, requests);
+      renderFriendsAndRequests();
+    };
+
+    document.getElementById('simulateRequestBtn').addEventListener('click', () => {
+      const sender = 'Membre #' + Math.floor(100 + Math.random() * 900);
+      requests.unshift({
+        id: Date.now(),
+        sender,
+        toEmail: currentUser?.email,
+        note: 'Souhaite vous ajouter sur BISO RDC',
+        status: 'pending'
+      });
+      saveJSON(REQ_KEY, requests);
+      playNotificationSound();
+      showToast('Nouvelle demande d’amitié', `${sender} vous a envoyé une demande.`);
+      renderFriendsAndRequests();
+    });
+
+    // Mise à jour du profil
+    document.getElementById('profilePhotoInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f || !currentUser) return;
+      const r = new FileReader();
+      r.onload = () => {
+        currentUser.avatarUrl = r.result;
+        syncUser();
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      currentUser.name = document.getElementById('editName').value.trim();
+      currentUser.location = document.getElementById('editLocation').value.trim();
+      currentUser.bio = document.getElementById('editBio').value.trim();
+      currentUser.initials = makeInitials(currentUser.name);
+      syncUser();
+      showToast('Profil mis à jour', `Bienvenue, ${currentUser.name} !`);
+    });
+
+    function syncUser() {
+      saveJSON(SESSION_KEY, currentUser);
+      const users = loadJSON(USERS_KEY, []);
+      const idx = users.findIndex(u => u.email === currentUser.email);
+      if (idx !== -1) { users[idx] = currentUser; saveJSON(USERS_KEY, users); }
+      renderApp();
+    }
+
+    document.getElementById('searchInput')?.addEventListener('input', (e) => renderFeed(e.target.value));
+
+    function renderApp() {
+      if (!currentUser) {
+        authScreen.classList.remove('hidden');
+        appScreen.classList.add('hidden');
+        return;
+      }
+      authScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+
+      const firstName = currentUser.name.split(' ')[0];
+      document.getElementById('welcomeTitle').textContent = `Mbote, ${firstName} ! 👋`;
+      document.getElementById('postInput').placeholder = `Quoi de neuf, ${firstName} ?`;
+
+      renderAvatar(document.getElementById('headerAvatar'), currentUser);
+      renderAvatar(document.getElementById('sidebarAvatar'), currentUser);
+      renderAvatar(document.getElementById('composerAvatar'), currentUser);
+      renderAvatar(document.getElementById('profileBigAvatar'), currentUser);
+
+      document.getElementById('sidebarName').textContent = currentUser.name;
+      document.getElementById('sidebarHandle').textContent = currentUser.handle;
+      document.getElementById('profileTitleName').textContent = currentUser.name;
+      document.getElementById('profileTitleMeta').textContent = `${currentUser.handle} · ${currentUser.location}`;
+
+      document.getElementById('editName').value = currentUser.name;
+      document.getElementById('editLocation').value = currentUser.location;
+      document.getElementById('editBio').value = currentUser.bio || '';
+
+      renderFeed(document.getElementById('searchInput')?.value || '');
+      renderFriendsAndRequests();
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
